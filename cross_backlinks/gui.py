@@ -424,12 +424,14 @@ class CrossBacklinksWidget(
         renderer = Gtk.CellRendererText()
 
         column = Gtk.TreeViewColumn(
-            'Исходная заметка',
+            None,
             renderer,
             markup=0
         )
 
         self.treeview.append_column(column)
+
+        self.treeview.set_headers_visible(False)
 
         self.treeview.connect(
             'row-activated',
