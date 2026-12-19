@@ -7,7 +7,7 @@ Cross Backlinks — GUI.
 import time
 from datetime import datetime
 
-from gi.repository import GObject, Gtk
+from gi.repository import Gtk, Gdk, GLib, GObject, Pango
 from html import escape
 
 from zim.gui.pageview import PageViewExtension
@@ -89,7 +89,7 @@ class CrossBacklinksPageViewExtension(PageViewExtension):
         )
 
         self.connect_sidepane_preferences()
-        
+
         # Запускаем проверку после завершения текущего
         # цикла обработки событий GTK.
         GObject.idle_add(
@@ -414,20 +414,31 @@ class CrossBacklinksWidget(
             str,
             str,
             str,
-            int
+            int,
+            str
         )
 
         self.treeview = Gtk.TreeView(
             model=self.store
         )
 
+        self.treeview.set_tooltip_column(4)
+
         renderer = Gtk.CellRendererText()
+
+        renderer.set_property(
+            'ellipsize',
+            Pango.EllipsizeMode.MIDDLE
+        )
 
         column = Gtk.TreeViewColumn(
             None,
             renderer,
             markup=0
         )
+
+        column.set_sizing(Gtk.TreeViewColumnSizing.FIXED)
+        column.set_expand(True)
 
         self.treeview.append_column(column)
 
@@ -716,41 +727,6 @@ class CrossBacklinksWidget(
         dialog.run()
         dialog.destroy()
 
-    # # ---------------------------------------------------------
-    # # Отображение времени последнего обновления
-    # # ---------------------------------------------------------
-
-    # def update_scan_status(self):
-
-        # lines = [
-            # 'Последнее обновление источников:'
-        # ]
-
-        # for item in self.database.get_notebooks():
-
-            # key = item['notebook_key']
-            # name = item['notebook_name']
-
-            # status = self.database.get_scan_status(key)
-
-            # if status and status['last_success']:
-
-                # updated = datetime.fromtimestamp(
-                    # status['last_success']
-                # ).strftime('%d.%m.%Y %H:%M')
-
-            # else:
-
-                # updated = 'нет данных'
-
-            # lines.append(
-                # '{}: {}'.format(name, updated)
-            # )
-
-        # self.scan_status.set_text(
-            # '\n'.join(lines)
-        # )
-
     # ---------------------------------------------------------
     # Отображение обратных ссылок текущей страницы
     # ---------------------------------------------------------
@@ -806,11 +782,18 @@ class CrossBacklinksWidget(
                 )
             )
 
+            tooltip = '{}: {} ({})'.format(
+                notebook_name,
+                source_page.replace(':', ' / '),
+                count
+            )
+
             self.store.append((
                 display_name,
                 source_key,
                 source_page,
-                count
+                count,
+                tooltip
             ))
 
         count = len(backlinks)
